@@ -19,27 +19,57 @@
     </div>
 </div>
 
-<!-- Stats -->
 <div class="stats-row">
     <div class="stat-card">
         <div class="stat-label">Total Students</div>
         <div class="stat-value">{{ $totalStudents }}<span class="stat-accent">.</span></div>
     </div>
     <div class="stat-card green">
-        <div class="stat-label">Courses</div>
-        <div class="stat-value" style="color:#166534;">{{ $totalCourses }}<span style="color:var(--success);">.</span></div>
+        <div class="stat-label">Registered</div>
+        <div class="stat-value" style="color:#166534;">{{ $registeredAccounts }}<span style="color:var(--success);">.</span></div>
     </div>
     <div class="stat-card orange">
-        <div class="stat-label">Avg. Age</div>
-        <div class="stat-value" style="color:#92400e;">{{ $avgAge }}<span style="color:var(--warning);">.</span></div>
+        <div class="stat-label">Pending Signup</div>
+        <div class="stat-value" style="color:#92400e;">{{ $pendingSignupCount }}<span style="color:var(--warning);">.</span></div>
     </div>
-    <div class="stat-card red">
-        <div class="stat-label">School Years</div>
-        <div class="stat-value" style="color:#991b1b;">{{ $totalSchoolYears }}<span style="color:var(--danger);">.</span></div>
+    <div class="stat-card">
+        <div class="stat-label">Courses</div>
+        <div class="stat-value">{{ $totalCourses }}<span class="stat-accent">.</span></div>
     </div>
 </div>
 
-<!-- Charts -->
+<div class="charts-grid">
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">System Status Widget</span>
+        </div>
+        <div class="card-body" style="padding-top:22px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                <div style="padding:14px 16px;border:1px solid var(--gray-100);border-radius:14px;background:var(--gray-50);">
+                    <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-400);margin-bottom:8px;">Current Admin</div>
+                    <div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:700;color:var(--blue-900);">{{ $currentAdmin->name }}</div>
+                    <div style="font-size:13px;color:var(--gray-400);margin-top:4px;">{{ $currentAdmin->username }}</div>
+                </div>
+                <div style="padding:14px 16px;border:1px solid var(--gray-100);border-radius:14px;background:var(--gray-50);">
+                    <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-400);margin-bottom:8px;">Active Sessions</div>
+                    <div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:700;color:var(--blue-900);">{{ $activeSessions }}</div>
+                    <div style="font-size:13px;color:var(--gray-400);margin-top:4px;">Based on active database sessions</div>
+                </div>
+                <div style="padding:14px 16px;border:1px solid var(--gray-100);border-radius:14px;background:var(--gray-50);">
+                    <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-400);margin-bottom:8px;">Last Backup / Export</div>
+                    <div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:700;color:var(--blue-900);">{{ $lastExportStatus['label'] }}</div>
+                    <div style="font-size:13px;color:var(--gray-400);margin-top:4px;">{{ $lastExportStatus['time'] }}</div>
+                </div>
+                <div style="padding:14px 16px;border:1px solid var(--gray-100);border-radius:14px;background:var(--gray-50);">
+                    <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-400);margin-bottom:8px;">Current Date & Time</div>
+                    <div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:700;color:var(--blue-900);">{{ now()->format('F d, Y') }}</div>
+                    <div style="font-size:13px;color:var(--gray-400);margin-top:4px;">{{ now()->format('g:i A') }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="charts-grid">
     <div class="chart-card">
         <div class="card-header">
@@ -51,109 +81,147 @@
     </div>
     <div class="chart-card">
         <div class="card-header">
-            <span class="card-title">Students per School Year</span>
+            <span class="card-title">Registration Status</span>
         </div>
         <div class="chart-body">
-            <canvas id="yearChart" height="220"></canvas>
+            <canvas id="registrationChart" height="220"></canvas>
         </div>
     </div>
 </div>
 
-<!-- Age Distribution -->
-<div class="card" style="margin-bottom:24px;">
-    <div class="card-header">
-        <span class="card-title">Age Distribution</span>
+<div class="charts-grid">
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Recent Students</span>
+            <a href="/students" style="font-size:13px;color:var(--blue-500);text-decoration:none;font-weight:700;">View all</a>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Full Name</th>
+                        <th>Course</th>
+                        <th>Account</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($recentStudents as $student)
+                    <tr>
+                        <td><span class="td-id" style="font-family:'Sora',sans-serif;font-weight:700;color:var(--blue-500);font-size:13px;">{{ $student->student_id }}</span></td>
+                        <td><div class="td-name">{{ $student->first_name }} {{ $student->last_name }}</div></td>
+                        <td><span class="badge">{{ $student->course }}</span></td>
+                        <td>
+                            @if($student->user)
+                                <span class="badge" style="background:#dcfce7;color:#166534;">Registered</span>
+                            @else
+                                <span class="badge" style="background:#fef3c7;color:#92400e;">Pending Signup</span>
+                            @endif
+                        </td>
+                    </tr>
+                    @empty
+                    <tr><td colspan="4" style="text-align:center;padding:28px;color:var(--gray-400);">No students yet.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
-    <div class="chart-body">
-        <canvas id="ageChart" height="120"></canvas>
-    </div>
-</div>
 
-<!-- Recent Students -->
-<div class="card">
-    <div class="card-header">
-        <span class="card-title">Recent Students</span>
-        <a href="/students" style="font-size:13px;color:var(--blue-500);text-decoration:none;font-weight:600;">View all →</a>
-    </div>
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>Student ID</th>
-                    <th>Full Name</th>
-                    <th>Age</th>
-                    <th>Course</th>
-                    <th>School Year</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($recentStudents as $student)
-                <tr>
-                    <td><span class="td-id">{{ $student->student_id ?? '—' }}</span></td>
-                    <td><div class="td-name">{{ $student->first_name }} {{ $student->last_name }}</div></td>
-                    <td>{{ $student->age }}</td>
-                    <td><span class="badge">{{ $student->course }}</span></td>
-                    <td><span class="badge badge-year">{{ $student->school_year ?? '—' }}</span></td>
-                </tr>
-                @empty
-                <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--gray-400);">No students yet.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Pending Signup List</span>
+            <a href="/students" style="font-size:13px;color:var(--blue-500);text-decoration:none;font-weight:700;">Manage students</a>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Full Name</th>
+                        <th>Course</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($pendingSignupStudents as $student)
+                    <tr>
+                        <td><span class="td-id" style="font-family:'Sora',sans-serif;font-weight:700;color:var(--blue-500);font-size:13px;">{{ $student->student_id }}</span></td>
+                        <td><div class="td-name">{{ $student->first_name }} {{ $student->last_name }}</div></td>
+                        <td><span class="badge">{{ $student->course }}</span></td>
+                        <td><span class="badge" style="background:#fef3c7;color:#92400e;">Pending Signup</span></td>
+                    </tr>
+                    @empty
+                    <tr><td colspan="4" style="text-align:center;padding:28px;color:var(--gray-400);">All students are already registered.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 
 <script>
-const blueShades = ['#2563eb','#3b82f6','#60a5fa','#93c5fd','#bfdbfe','#1a4a8f','#1d4ed8','#0f2f5e'];
+const blueShades = ['#2563eb', '#3b82f6', '#60a5fa', '#93c5fd', '#bfdbfe', '#1a4a8f', '#1d4ed8', '#0f2f5e'];
 
-// Course Chart
 const courseLabels = @json($courseData->pluck('course'));
 const courseCounts = @json($courseData->pluck('total'));
 new Chart(document.getElementById('courseChart'), {
     type: 'doughnut',
     data: {
         labels: courseLabels,
-        datasets: [{ data: courseCounts, backgroundColor: blueShades, borderWidth: 2, borderColor: '#fff' }]
-    },
-    options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { family: 'DM Sans', size: 12 }, padding: 16 } } } }
-});
-
-// School Year Chart
-const yearLabels = @json($yearData->pluck('school_year'));
-const yearCounts = @json($yearData->pluck('total'));
-new Chart(document.getElementById('yearChart'), {
-    type: 'bar',
-    data: {
-        labels: yearLabels,
-        datasets: [{ label: 'Students', data: yearCounts, backgroundColor: '#3b82f6', borderRadius: 6 }]
-    },
-    options: {
-        responsive: true,
-        plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true, ticks: { stepSize: 1, font: { family: 'DM Sans' } }, grid: { color: '#f1f5f9' } }, x: { ticks: { font: { family: 'DM Sans' } }, grid: { display: false } } }
-    }
-});
-
-// Age Chart
-const ageLabels = @json($ageData->pluck('age'));
-const ageCounts = @json($ageData->pluck('total'));
-new Chart(document.getElementById('ageChart'), {
-    type: 'line',
-    data: {
-        labels: ageLabels,
         datasets: [{
-            label: 'Students',
-            data: ageCounts,
-            borderColor: '#2563eb',
-            backgroundColor: 'rgba(37,99,235,.08)',
-            tension: 0.4, fill: true, pointBackgroundColor: '#2563eb', pointRadius: 5
+            data: courseCounts,
+            backgroundColor: blueShades,
+            borderWidth: 2,
+            borderColor: '#fff'
         }]
     },
     options: {
         responsive: true,
-        plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true, ticks: { stepSize: 1, font: { family: 'DM Sans' } }, grid: { color: '#f1f5f9' } }, x: { ticks: { font: { family: 'DM Sans' } }, grid: { display: false } } }
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    font: { family: 'DM Sans', size: 12 },
+                    padding: 16
+                }
+            }
+        }
+    }
+});
+
+const registrationLabels = @json($registrationStatusData->pluck('label'));
+const registrationCounts = @json($registrationStatusData->pluck('total'));
+new Chart(document.getElementById('registrationChart'), {
+    type: 'bar',
+    data: {
+        labels: registrationLabels,
+        datasets: [{
+            data: registrationCounts,
+            backgroundColor: ['#22c55e', '#f59e0b'],
+            borderRadius: 8,
+            maxBarThickness: 80
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    stepSize: 1,
+                    font: { family: 'DM Sans' }
+                },
+                grid: { color: '#f1f5f9' }
+            },
+            x: {
+                ticks: { font: { family: 'DM Sans' } },
+                grid: { display: false }
+            }
+        }
     }
 });
 </script>
-@endsection 
+@endsection

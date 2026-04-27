@@ -9,7 +9,11 @@
             <h1 class="page-title">Students</h1>
         </div>
         <p class="page-subtitle">Manage and view all enrolled students</p>
+        <p class="page-count">{{ $totalStudents }} students found</p>
     </div>
+</div>
+
+<div class="page-toolbar">
     <div class="page-header-meta">
         <div class="time-inline" aria-live="polite">
             <span class="time-inline-label">Philippine Time</span>
@@ -50,18 +54,34 @@
 </div>
 
 <!-- Search and course filter controls -->
-<form method="GET" action="/students" id="studentFiltersForm">
+<form method="GET" action="/students" id="studentFiltersForm" class="filters-panel">
+    <div class="filters-panel-header">
+        <div>
+            <div class="filters-panel-title">Find Students</div>
+            <div class="filters-panel-copy">Search by student name or filter the list by course.</div>
+        </div>
+    </div>
     <div class="search-bar">
         <div class="search-input-wrap">
+            <label for="studentSearchInput" class="field-label">Search Student</label>
             <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-            <input type="text" name="search" id="studentSearchInput" class="search-input" placeholder="Search student name..." value="{{ request('search') }}" autocomplete="off">
+            <input type="text" name="search" id="studentSearchInput" class="search-input" placeholder="Search by student name or ID..." value="{{ request('search') }}" autocomplete="off">
         </div>
-        <select name="course" id="studentCourseFilter" class="filter-select">
-            <option value="">All Courses</option>
-            @foreach($courses as $course)
-                <option value="{{ $course }}" {{ request('course') == $course ? 'selected' : '' }}>{{ $course }}</option>
-            @endforeach
-        </select>
+        <div class="filter-field">
+            <label for="studentCourseFilter" class="field-label">Course Filter</label>
+            <select name="course" id="studentCourseFilter" class="filter-select">
+                <option value="">All Courses</option>
+                @foreach($courses as $course)
+                    <option value="{{ $course }}" {{ request('course') == $course ? 'selected' : '' }}>{{ $course }}</option>
+                @endforeach
+            </select>
+        </div>
+        @if(request('status'))
+            <input type="hidden" name="status" value="{{ request('status') }}">
+        @endif
+        @if(request('added'))
+            <input type="hidden" name="added" value="{{ request('added') }}">
+        @endif
     </div>
 </form>
 
@@ -73,9 +93,11 @@
             <thead>
                 <tr>
                     <th>#</th>
+                    <th>Student ID</th>
                     <th>Full Name</th>
                     <th>Age</th>
                     <th>Course</th>
+                    <th>Account</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -83,9 +105,17 @@
                 @foreach($students as $index => $student)
                 <tr>
                     <td style="color:var(--gray-400);font-size:13px;">{{ ($students->currentPage()-1) * $students->perPage() + $index + 1 }}</td>
+                    <td><span class="td-id" style="font-family:'Sora',sans-serif;font-weight:600;color:var(--blue-500);font-size:12px;">{{ $student->student_id ?? '—' }}</span></td>
                     <td><div class="td-name">{{ $student->first_name }} {{ $student->last_name }}</div></td>
                     <td>{{ $student->age }}</td>
                     <td><span class="badge">{{ $student->course }}</span></td>
+                    <td>
+                        @if($student->user)
+                            <span class="badge" style="background:#dcfce7;color:#166534;">Registered</span>
+                        @else
+                            <span class="badge" style="background:#fef3c7;color:#92400e;">Pending Signup</span>
+                        @endif
+                    </td>
                     <td>
                         <div class="actions">
                             <button
