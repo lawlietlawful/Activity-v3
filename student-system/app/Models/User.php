@@ -12,10 +12,12 @@ class User extends Authenticatable
 
     protected $fillable = [
         'name',
+        'email',
         'username',
         'password',
         'role',
         'student_id',
+        'profile_photo_path',
     ];
 
     protected $hidden = [

@@ -6,7 +6,9 @@ use App\Models\Student;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
@@ -15,7 +17,7 @@ class AuthController extends Controller
      */
     public function showLogin()
     {
-        return view('auth.login');
+        return view('auth.portal', ['mode' => 'login']);
     }
 
     /**
@@ -53,7 +55,7 @@ class AuthController extends Controller
      */
     public function showSignup()
     {
-        return view('auth.signup');
+        return view('auth.portal', ['mode' => 'signup']);
     }
 
     /**
@@ -105,6 +107,74 @@ class AuthController extends Controller
         $student = $user->student;
 
         return view('students.student-dashboard', compact('user', 'student'));
+    }
+
+    /**
+     * Show the admin profile page.
+     */
+    public function profile()
+    {
+        $user = Auth::user();
+
+        return view('students.profile', compact('user'));
+    }
+
+    /**
+     * Update the authenticated admin profile.
+     */
+    public function updateProfile(Request $request)
+    {
+        $user = Auth::user();
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => [
+                'nullable',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'current_password' => 'nullable|required_with:new_password|string',
+            'new_password' => 'nullable|min:6|confirmed',
+        ]);
+
+        $user->name = $validated['name'];
+        $user->email = $validated['email'] ?? null;
+
+        if ($request->hasFile('photo')) {
+            $directory = public_path('profile-photos');
+
+            if (!File::exists($directory)) {
+                File::makeDirectory($directory, 0755, true);
+            }
+
+            if (!empty($user->profile_photo_path)) {
+                $oldPath = public_path($user->profile_photo_path);
+                if (File::exists($oldPath)) {
+                    File::delete($oldPath);
+                }
+            }
+
+            $extension = $request->file('photo')->getClientOriginalExtension();
+            $filename = 'profile-' . $user->id . '-' . time() . '.' . $extension;
+            $request->file('photo')->move($directory, $filename);
+            $user->profile_photo_path = 'profile-photos/' . $filename;
+        }
+
+        if (!empty($validated['new_password'])) {
+            if (empty($validated['current_password']) || !Hash::check($validated['current_password'], $user->password)) {
+                return back()
+                    ->withErrors(['current_password' => 'Current password is incorrect.'])
+                    ->withInput($request->except(['current_password', 'new_password', 'new_password_confirmation']));
+            }
+
+            $user->password = Hash::make($validated['new_password']);
+        }
+
+        $user->save();
+
+        return redirect('/profile')->with('profile_updated', true);
     }
 
     /**

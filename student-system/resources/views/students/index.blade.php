@@ -9,7 +9,6 @@
             <h1 class="page-title">Students</h1>
         </div>
         <p class="page-subtitle">Manage and view all enrolled students</p>
-        <p class="page-count">{{ $totalStudents }} students found</p>
     </div>
 </div>
 
@@ -21,6 +20,10 @@
             <span class="time-inline-date" id="philippineTimeDate">Loading Manila time...</span>
         </div>
         <div class="export-row">
+            <a href="/students?modal=create" class="btn-export btn-export-add">
+                <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                Add Student
+            </a>
             <a href="/students/export/csv{{ request()->getQueryString() ? '?'.request()->getQueryString() : '' }}" class="btn-export btn-export-csv">
                 <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM8 13h8v1.5H8V13zm0 3h5v1.5H8V16zm0-6h2v1.5H8V10z"/></svg>
                 Export CSV
@@ -40,34 +43,32 @@
         <div class="stat-value">{{ $totalStudents }}<span class="stat-accent">.</span></div>
     </div>
     <div class="stat-card green">
+        <div class="stat-label">Registered</div>
+        <div class="stat-value" style="color:#166534;">{{ $registeredAccounts }}<span style="color:var(--success);">.</span></div>
+    </div>
+    <div class="stat-card orange">
+        <div class="stat-label">Pending Signup</div>
+        <div class="stat-value" style="color:#92400e;">{{ $pendingSignupCount }}<span style="color:var(--warning);">.</span></div>
+    </div>
+    <div class="stat-card green">
         <div class="stat-label">Courses</div>
         <div class="stat-value" style="color:#166534;">{{ $totalCourses }}<span style="color:var(--success);">.</span></div>
     </div>
-    <div class="stat-card orange">
-        <div class="stat-label">Recently Added Today</div>
-        <div class="stat-value" style="color:#92400e;">{{ $recentlyAddedToday }}<span style="color:var(--warning);">.</span></div>
-    </div>
     <div class="stat-card">
-        <div class="stat-label">Showing</div>
-        <div class="stat-value">{{ $students->count() }}<span class="stat-accent">.</span></div>
+        <div class="stat-label">Recently Added Today</div>
+        <div class="stat-value">{{ $recentlyAddedToday }}<span class="stat-accent">.</span></div>
     </div>
 </div>
 
 <!-- Search and course filter controls -->
-<form method="GET" action="/students" id="studentFiltersForm" class="filters-panel">
-    <div class="filters-panel-header">
-        <div>
-            <div class="filters-panel-title">Find Students</div>
-            <div class="filters-panel-copy">Search by student name or filter the list by course.</div>
-        </div>
-    </div>
-    <div class="search-bar">
-        <div class="search-input-wrap">
+<form method="GET" action="/students" id="studentFiltersForm" class="student-filter-strip">
+    <div class="student-filter-grid">
+        <div class="search-input-wrap student-search-field">
             <label for="studentSearchInput" class="field-label">Search Student</label>
             <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
             <input type="text" name="search" id="studentSearchInput" class="search-input" placeholder="Search by student name or ID..." value="{{ request('search') }}" autocomplete="off">
         </div>
-        <div class="filter-field">
+        <div class="filter-field student-course-field">
             <label for="studentCourseFilter" class="field-label">Course Filter</label>
             <select name="course" id="studentCourseFilter" class="filter-select">
                 <option value="">All Courses</option>
@@ -110,7 +111,7 @@
                     <td>{{ $student->age }}</td>
                     <td><span class="badge">{{ $student->course }}</span></td>
                     <td>
-                        @if($student->user)
+                        @if($student->user_exists)
                             <span class="badge" style="background:#dcfce7;color:#166534;">Registered</span>
                         @else
                             <span class="badge" style="background:#fef3c7;color:#92400e;">Pending Signup</span>

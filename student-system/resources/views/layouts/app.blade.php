@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Information System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -171,58 +172,47 @@
             padding: 18px 14px 8px;
         }
 
-        /* Sidebar add student button */
-        .sidebar-add-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin: 16px 6px 0;
-            padding: 13px 16px;
-            background: var(--blue-500);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 700;
-            font-family: inherit;
-            cursor: pointer;
-            text-decoration: none;
-            transition: background .18s, transform .1s, box-shadow .18s;
-            box-shadow: 0 4px 14px rgba(37,99,235,.30);
-        }
-
-        .sidebar-add-btn:hover {
-            background: var(--blue-700);
-            transform: translateY(-1px);
-            box-shadow: 0 6px 20px rgba(37,99,235,.35);
-        }
-
-        .sidebar-add-btn svg {
-            width: 18px;
-            height: 18px;
-            fill: white;
-        }
-
         /* Sidebar footer */
         .sidebar-footer {
             display: flex;
-            gap: 16px;
+            flex-direction: column;
+            gap: 12px;
             padding: 16px 14px 0;
             border-top: 1px solid var(--gray-100);
             margin-top: 16px;
         }
-
-        .sidebar-footer a {
-            font-size: 12px;
-            color: var(--blue-400);
-            text-decoration: none;
-            font-weight: 500;
-            transition: color .15s;
+        .sidebar-logout-form {
+            width: 100%;
         }
-
-        .sidebar-footer a:hover {
-            color: var(--blue-700);
+        .sidebar-logout-btn {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 44px;
+            padding: 11px 14px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+            color: var(--blue-900);
+            border: 1px solid var(--blue-100);
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease, background .15s ease;
+            box-shadow: 0 6px 18px rgba(37,99,235,.08);
+        }
+        .sidebar-logout-btn:hover {
+            transform: translateY(-1px);
+            border-color: var(--blue-200);
+            box-shadow: 0 10px 24px rgba(37,99,235,.12);
+            background: linear-gradient(180deg, #ffffff 0%, #eef5ff 100%);
+        }
+        .sidebar-logout-btn svg {
+            width: 15px;
+            height: 15px;
+            fill: currentColor;
         }
 
         /* ═══════════════════════════════════════════════════
@@ -231,7 +221,7 @@
         .main-content {
             flex: 1;
             margin-left: var(--sidebar-width);
-            height: calc(100vh - 40px);
+            min-height: calc(100vh - 40px);
             display: flex;
             flex-direction: column;
             background: var(--white);
@@ -241,7 +231,8 @@
             border-radius: 28px;
             box-shadow: -6px 0 30px rgba(15,47,94,.06);
             position: relative;
-            overflow: hidden;
+            overflow-x: hidden;
+            overflow-y: auto;
         }
 
         /* Top bar */
@@ -258,7 +249,7 @@
         }
 
         .content-topbar + .page .page-header {
-            padding-right: 250px;
+            padding-right: 190px;
         }
 
         .topbar-icon-btn {
@@ -289,7 +280,8 @@
             fill: currentColor;
         }
 
-        .topbar-notification {
+        .topbar-notification,
+        .topbar-profile {
             position: relative;
         }
 
@@ -327,6 +319,24 @@
         }
 
         .notification-panel.open {
+            display: block;
+        }
+
+        .profile-panel {
+            position: absolute;
+            top: calc(100% + 14px);
+            right: 0;
+            width: min(320px, calc(100vw - 40px));
+            background: rgba(255,255,255,.98);
+            border: 1px solid var(--gray-200);
+            border-radius: 20px;
+            box-shadow: 0 24px 60px rgba(15,23,42,.18);
+            padding: 18px;
+            display: none;
+            z-index: 20;
+        }
+
+        .profile-panel.open {
             display: block;
         }
 
@@ -368,22 +378,177 @@
             color: var(--blue-500);
         }
 
-        .notification-list {
+        .profile-panel-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--gray-100);
+            margin-bottom: 14px;
+        }
+
+        .profile-panel-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-family: 'Sora', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            flex-shrink: 0;
+            box-shadow: 0 10px 24px rgba(124,58,237,.22);
+            overflow: hidden;
+        }
+        .profile-panel-avatar img,
+        .topbar-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .profile-panel-title {
+            font-family: 'Sora', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--blue-900);
+            line-height: 1.2;
+        }
+
+        .profile-panel-subtitle {
+            margin-top: 4px;
+            font-size: 12px;
+            color: var(--gray-400);
+            text-transform: capitalize;
+        }
+
+        .profile-panel-copy {
+            margin-top: 3px;
+            font-size: 12px;
+            color: var(--gray-500);
+        }
+
+        .profile-panel-section {
             display: flex;
             flex-direction: column;
             gap: 10px;
         }
 
+        .profile-panel-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--gray-400);
+        }
+
+        .profile-panel-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .profile-panel-link,
+        .profile-panel-logout {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            min-height: 46px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid var(--gray-200);
+            background: var(--gray-50);
+            color: var(--blue-900);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease, background .15s ease;
+        }
+
+        .profile-panel-link:hover,
+        .profile-panel-logout:hover {
+            transform: translateY(-1px);
+            border-color: var(--blue-100);
+            background: #f8fbff;
+            box-shadow: 0 10px 20px rgba(15,47,94,.08);
+        }
+
+        .profile-panel-link span,
+        .profile-panel-logout span {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile-panel-link svg,
+        .profile-panel-logout svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
+        .profile-panel-logout {
+            color: #9a3412;
+            background: #fff7ed;
+            border-color: #fed7aa;
+        }
+
+        .profile-panel-logout:hover {
+            background: #ffedd5;
+            border-color: #fdba74;
+        }
+
+        .notification-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: min(420px, calc(100vh - 180px));
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .notification-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .notification-list::-webkit-scrollbar-thumb {
+            background: var(--gray-200);
+            border-radius: 999px;
+        }
+
+        .notification-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
         .notification-item {
             display: flex;
             align-items: flex-start;
+            justify-content: space-between;
             gap: 12px;
             padding: 12px 14px;
             border: 1px solid var(--gray-100);
             border-radius: 14px;
             background: var(--gray-50);
-            text-decoration: none;
             transition: background .15s, border-color .15s, transform .1s;
+        }
+
+        .notification-item.is-unread {
+            background: #f8fbff;
+            border-color: var(--blue-100);
+            box-shadow: inset 3px 0 0 var(--blue-500);
+        }
+
+        .notification-item.is-read {
+            opacity: .9;
         }
 
         .notification-item:hover {
@@ -449,10 +614,68 @@
             fill: var(--blue-500);
         }
 
+        .notification-item-link {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            min-width: 0;
+            flex: 1;
+            text-decoration: none;
+            color: inherit;
+        }
+
         .notification-item-text {
             font-size: 13px;
             line-height: 1.6;
             color: var(--gray-600);
+        }
+
+        .notification-item-meta {
+            display: block;
+            margin-top: 4px;
+            font-size: 11px;
+            color: var(--gray-400);
+            line-height: 1.4;
+        }
+
+        .notification-item-action {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--blue-500);
+            line-height: 1.2;
+        }
+
+        .notification-dismiss-form {
+            flex-shrink: 0;
+        }
+
+        .notification-dismiss-btn {
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--gray-200);
+            border-radius: 9px;
+            background: var(--white);
+            color: var(--gray-400);
+            cursor: pointer;
+            transition: background .15s, color .15s, border-color .15s;
+        }
+
+        .notification-dismiss-btn:hover {
+            background: var(--gray-50);
+            color: var(--blue-500);
+            border-color: var(--blue-100);
+        }
+
+        .notification-dismiss-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
         }
 
         .notification-empty {
@@ -468,6 +691,7 @@
         .topbar-avatar {
             width: 42px;
             height: 42px;
+            padding: 0;
             border-radius: 50%;
             background: linear-gradient(135deg, #7c3aed, #6d28d9);
             display: inline-flex;
@@ -480,7 +704,16 @@
             box-shadow: 0 3px 10px rgba(109,40,217,.30);
             border: 2.5px solid var(--white);
             margin-left: 4px;
-            cursor: default;
+            cursor: pointer;
+            transition: transform .15s ease, box-shadow .15s ease;
+            overflow: hidden;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .topbar-avatar:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(124,58,237,.34);
         }
 
         /* ═══════════════════════════════════════════════════
@@ -490,20 +723,20 @@
             flex: 1;
             padding: 24px var(--content-gutter) 48px;
             width: 100%;
-            overflow: hidden;
+            overflow: visible;
         }
 
         .page-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; gap: 12px; flex-wrap: wrap; }
         .page-heading { display: flex; flex-direction: column; gap: 4px; }
         .page-title-row { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-        .page-toolbar { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+        .page-toolbar { display: flex; justify-content: flex-end; margin-bottom: 12px; width: 100%; }
         .page-header-meta {
             display: flex;
-            align-items: center;
-            justify-content: flex-end;
+            align-items: flex-end;
+            justify-content: space-between;
             gap: 12px;
-            flex-wrap: nowrap;
-            width: auto;
+            flex-wrap: wrap;
+            width: 100%;
             max-width: 100%;
             padding-right: 0;
         }
@@ -690,14 +923,14 @@
         /* ═══════════════════════════════════════════════════
            STATS
            ═══════════════════════════════════════════════════ */
-        .stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 18px; }
-        .stat-card { background: var(--gray-50); border: 1px solid var(--gray-100); border-radius: 10px; padding: 16px 18px; box-shadow: none; position: relative; overflow: hidden; }
+        .stats-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .stat-card { background: var(--gray-50); border: 1px solid var(--gray-100); border-radius: 10px; padding: 14px 16px; box-shadow: none; position: relative; overflow: hidden; min-width: 0; }
         .stat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background: var(--blue-500); }
         .stat-card.green::before { background: var(--success); }
         .stat-card.orange::before { background: var(--warning); }
         .stat-card.red::before { background: var(--danger); }
-        .stat-label { font-size: 11px; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: .5px; }
-        .stat-value { font-family: 'Sora', sans-serif; font-size: 32px; font-weight: 700; color: var(--blue-900); margin-top: 6px; line-height: 1.1; }
+        .stat-label { font-size: 10px; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: .5px; }
+        .stat-value { font-family: 'Sora', sans-serif; font-size: 28px; font-weight: 700; color: var(--blue-900); margin-top: 6px; line-height: 1.1; }
         .stat-accent { color: var(--blue-500); }
 
         /* ═══════════════════════════════════════════════════
@@ -734,10 +967,39 @@
         .form-group { display: flex; flex-direction: column; gap: 7px; }
         .form-group.full { grid-column: 1 / -1; }
         label { font-size: 14px; font-weight: 700; color: var(--gray-600); }
-        input[type="text"], input[type="number"], select {
+        input[type="text"], input[type="number"], input[type="email"], input[type="password"], select {
             width: 100%; padding: 12px 14px; border: 1.5px solid var(--gray-200); border-radius: 10px;
             font-size: 15px; font-family: inherit; color: var(--gray-800); background: var(--white); outline: none;
             transition: border-color .15s, box-shadow .15s;
+        }
+        input[type="file"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid var(--gray-200);
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--gray-600);
+            background: var(--white);
+            outline: none;
+            transition: border-color .15s, box-shadow .15s;
+        }
+        input[type="file"]::file-selector-button {
+            margin-right: 12px;
+            padding: 8px 12px;
+            border: 1px solid var(--blue-100);
+            border-radius: 8px;
+            background: #eff6ff;
+            color: var(--blue-700);
+            font-size: 13px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        input:disabled {
+            background: var(--gray-50);
+            color: var(--gray-500);
+            cursor: not-allowed;
         }
         input:focus, select:focus { border-color: var(--blue-400); box-shadow: 0 0 0 3px rgba(59,130,246,.12); }
         input.is-invalid, select.is-invalid { border-color: var(--danger); }
@@ -753,6 +1015,8 @@
         .btn-secondary { padding: 11px 18px; background: var(--white); color: var(--gray-600); border: 1.5px solid var(--gray-200); border-radius: 10px; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; transition: background .15s; }
         .btn-secondary:hover { background: var(--gray-100); }
         .btn-export { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; text-decoration: none; border: 1.5px solid; transition: background .15s; cursor: pointer; font-family: inherit; min-height: 38px; }
+        .btn-export-add { background: var(--blue-500); color: white; border-color: var(--blue-500); box-shadow: 0 8px 18px rgba(37,99,235,.18); }
+        .btn-export-add:hover { background: var(--blue-700); border-color: var(--blue-700); }
         .btn-export-csv { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
         .btn-export-csv:hover { background: #dcfce7; }
         .btn-export-pdf { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
@@ -799,6 +1063,21 @@
         .filter-field {
             position: relative;
             min-width: 0;
+        }
+        .student-filter-strip {
+            margin-bottom: 16px;
+        }
+        .student-filter-grid {
+            display: grid;
+            grid-template-columns: minmax(280px, 520px) minmax(220px, 280px);
+            gap: 16px;
+            align-items: end;
+        }
+        .student-search-field {
+            max-width: 520px;
+        }
+        .student-course-field {
+            max-width: 280px;
         }
         .field-label {
             display: block;
@@ -890,6 +1169,284 @@
             padding: 20px 24px 24px;
         }
 
+        .dashboard-toolbar-grid {
+            display: grid;
+            grid-template-columns: minmax(280px, 1.15fr) minmax(320px, 0.85fr);
+            gap: 14px 18px;
+            align-items: end;
+            width: 100%;
+        }
+
+        .dashboard-hero-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .dashboard-attention-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .dashboard-shell {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+            gap: 20px;
+            align-items: start;
+            margin-bottom: 24px;
+        }
+
+        .dashboard-main,
+        .dashboard-side {
+            min-width: 0;
+        }
+
+        .dashboard-main > *:last-child,
+        .dashboard-side > *:last-child {
+            margin-bottom: 0;
+        }
+
+        .dashboard-side {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .dashboard-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .dashboard-mini-card {
+            padding: 16px 18px;
+            border: 1px solid var(--gray-100);
+            border-radius: 14px;
+            background: var(--gray-50);
+        }
+
+        .dashboard-snapshot-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .dashboard-snapshot-item {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 10px 12px;
+            border: 1px solid var(--gray-100);
+            border-radius: 12px;
+            background: var(--gray-50);
+        }
+
+        .dashboard-snapshot-item-value {
+            font-family: 'Sora', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--blue-900);
+            line-height: 1.2;
+            text-align: right;
+        }
+
+        .dashboard-snapshot-item-copy {
+            margin-top: 2px;
+            font-size: 11px;
+            color: var(--gray-400);
+            text-align: right;
+        }
+
+        .dashboard-section-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .dashboard-overview-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .dashboard-focus-card {
+            padding: 18px 20px;
+            border: 1px solid var(--gray-100);
+            border-radius: 16px;
+            background: var(--gray-50);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 112px;
+        }
+
+        .dashboard-focus-kicker {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--gray-400);
+            margin-bottom: 8px;
+        }
+
+        .dashboard-focus-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--blue-900);
+            line-height: 1.5;
+            max-width: 560px;
+        }
+
+        .dashboard-focus-copy {
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--gray-400);
+        }
+
+        .dashboard-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .dashboard-secondary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .dashboard-chart-card .card-body {
+            padding: 18px 20px 20px;
+        }
+
+        .dashboard-chart-frame {
+            position: relative;
+            width: 100%;
+            height: 180px;
+        }
+
+        .dashboard-chart-frame.compact {
+            height: 150px;
+        }
+
+        .dashboard-chart-card canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .dashboard-side .card-header,
+        .dashboard-side .card-body {
+            padding-left: 18px;
+            padding-right: 18px;
+        }
+
+        .dashboard-side-compact {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .dashboard-compact-card .card-header {
+            padding-top: 16px;
+            padding-bottom: 16px;
+        }
+
+        .dashboard-compact-card .card-body {
+            padding-top: 10px;
+            padding-bottom: 14px;
+        }
+
+        .dashboard-slim-card .card-header {
+            padding-top: 14px;
+            padding-bottom: 14px;
+        }
+
+        .dashboard-slim-card .card-body {
+            padding-top: 10px;
+            padding-bottom: 12px;
+        }
+
+        .dashboard-compact-table th,
+        .dashboard-compact-table td {
+            padding: 12px 14px;
+        }
+        .profile-overview-card .card-body {
+            padding: 22px 24px;
+        }
+        .profile-page-shell {
+            width: min(100%, 1240px);
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .profile-summary {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            gap: 18px;
+            align-items: center;
+        }
+        .profile-summary-name {
+            font-family: 'Sora', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--blue-900);
+            line-height: 1.15;
+        }
+        .profile-summary-role {
+            margin-top: 4px;
+            font-size: 12px;
+            color: var(--gray-400);
+            text-transform: capitalize;
+        }
+        .profile-summary-meta {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .profile-summary-meta-item {
+            padding: 10px 12px;
+            border: 1px solid var(--gray-100);
+            border-radius: 12px;
+            background: var(--gray-50);
+        }
+        .profile-summary-meta-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--gray-400);
+        }
+        .profile-summary-meta-value {
+            margin-top: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--blue-900);
+            word-break: break-word;
+        }
+        .profile-form-card .card-body {
+            padding: 22px 24px;
+        }
+        .profile-form-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--gray-400);
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            margin-bottom: 12px;
+        }
+        .profile-form-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
         /* ═══════════════════════════════════════════════════
            HAMBURGER (MOBILE)
            ═══════════════════════════════════════════════════ */
@@ -936,6 +1493,14 @@
         @media (max-width: 900px) {
             .stats-row { grid-template-columns: 1fr 1fr; }
             .charts-grid { grid-template-columns: 1fr; }
+            .export-row { flex-wrap: wrap; }
+            .dashboard-toolbar-grid,
+            .dashboard-hero-grid,
+            .dashboard-attention-grid,
+            .dashboard-shell,
+            .dashboard-mini-grid,
+            .dashboard-kpi-grid,
+            .dashboard-secondary-grid { grid-template-columns: 1fr; }
         }
 
         @media (max-width: 768px) {
@@ -974,12 +1539,16 @@
             }
 
             .stats-row { grid-template-columns: 1fr 1fr; }
-            .form-grid { grid-template-columns: 1fr; }
+            .dashboard-secondary-grid { grid-template-columns: 1fr; }
+            .form-grid,
+            .profile-summary,
+            .profile-summary-meta { grid-template-columns: 1fr; }
             .page-header { flex-direction: column; align-items: flex-start; }
             .page-title-row { gap: 8px; }
             .page-toolbar { justify-content: flex-start; margin-bottom: 16px; }
             .page-header-meta { width: 100%; justify-content: flex-start; padding-right: 0; flex-wrap: wrap; }
-            .search-bar { grid-template-columns: 1fr; }
+            .search-bar,
+            .student-filter-grid { grid-template-columns: 1fr; }
             .time-inline {
                 width: 100%;
                 justify-content: flex-start;
@@ -988,6 +1557,8 @@
             }
             .export-row { flex-wrap: wrap; }
             .filters-panel { padding: 16px; }
+            .student-search-field,
+            .student-course-field { max-width: none; }
             .modal-backdrop { padding: 14px; border-radius: 20px; }
             .modal-header, .modal-body { padding-left: 20px; padding-right: 20px; }
             .confirm-dialog-header,
@@ -1000,6 +1571,8 @@
 
         @media (max-width: 480px) {
             .stats-row { grid-template-columns: 1fr; }
+            .dashboard-kpi-grid { grid-template-columns: 1fr; }
+            .dashboard-secondary-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -1054,25 +1627,11 @@
             </a>
         </nav>
 
-        <a href="/students?modal=create" class="sidebar-add-btn" id="sidebarAddStudent">
-            <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-            Add Student
-        </a>
-
-        <div class="sidebar-footer" style="flex-direction:column;gap:10px;">
-            <div style="display:flex;align-items:center;gap:10px;">
-                <div style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#2563eb,#7c3aed);display:flex;align-items:center;justify-content:center;color:white;font-family:'Sora',sans-serif;font-size:13px;font-weight:700;flex-shrink:0;">
-                    {{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 1)) }}
-                </div>
-                <div style="overflow:hidden;">
-                    <div style="font-size:13px;font-weight:600;color:var(--gray-800);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ auth()->user()->name ?? 'User' }}</div>
-                    <div style="font-size:11px;color:var(--gray-400);text-transform:capitalize;">{{ auth()->user()->role ?? 'admin' }}</div>
-                </div>
-            </div>
-            <form method="POST" action="/logout" style="width:100%;">
+        <div class="sidebar-footer">
+            <form method="POST" action="/logout" class="sidebar-logout-form">
                 @csrf
-                <button type="submit" style="width:100%;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;background:var(--gray-50);color:var(--gray-600);border:1px solid var(--gray-200);border-radius:8px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;transition:all .15s;">
-                    <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:currentColor;"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+                <button type="submit" class="sidebar-logout-btn">
+                    <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
                     Logout
                 </button>
             </form>
@@ -1082,16 +1641,13 @@
 
 <!-- ═══ MAIN CONTENT ═══ -->
 <div class="main-content">
-    <!-- Top bar with search, notifications, profile -->
+    <!-- Top bar with notifications and profile -->
     <div class="content-topbar">
-        <button class="topbar-icon-btn" aria-label="Search">
-            <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-        </button>
         <div class="topbar-notification">
             <button class="topbar-icon-btn" id="notificationToggle" aria-label="Notifications" aria-expanded="false">
                 <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
             </button>
-            @if(!empty($alerts ?? []))
+            @if(!empty($alerts ?? []) && !empty($hasUnreadAlerts ?? false))
                 <span class="topbar-notification-badge">{{ count($alerts) }}</span>
             @endif
             <div class="notification-panel" id="notificationPanel" aria-hidden="true">
@@ -1100,33 +1656,60 @@
                         <div class="notification-panel-title">Notifications</div>
                         <div class="notification-panel-subtitle">Admin alerts and reminders</div>
                     </div>
-                    @if(!empty($alerts ?? []) && !empty($currentAlertHash ?? null))
+                    @if(!empty($alerts ?? []) && !empty($notificationIds ?? []))
                         <form method="POST" action="{{ route('notifications.clear') }}">
                             @csrf
-                            <input type="hidden" name="alert_hash" value="{{ $currentAlertHash }}">
+                            @foreach(($notificationIds ?? []) as $notificationId)
+                                <input type="hidden" name="notification_ids[]" value="{{ $notificationId }}">
+                            @endforeach
                             <button type="submit" class="notification-clear-btn">Clear</button>
                         </form>
                     @endif
                 </div>
+                @if(!empty($alerts ?? []) && !empty($notificationIds ?? []))
+                    <form id="notificationSeenForm" action="{{ route('notifications.seen') }}" method="POST" style="display:none;">
+                        @csrf
+                        @foreach(($notificationIds ?? []) as $notificationId)
+                            <input type="hidden" name="notification_ids[]" value="{{ $notificationId }}">
+                        @endforeach
+                    </form>
+                @endif
                 @if(!empty($alerts ?? []))
                     <div class="notification-list">
                         @foreach($alerts as $alert)
-                            <a href="{{ $alert['url'] }}" class="notification-item type-{{ $alert['type'] }}">
-                                <div class="notification-item-icon">
-                                    @if($alert['icon'] === 'account')
-                                        <svg viewBox="0 0 24 24"><path d="M12 12c2.76 0 5-2.24 5-5S14.76 2 12 2 7 4.24 7 7s2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z"/></svg>
-                                    @elseif($alert['icon'] === 'calendar')
-                                        <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-2 .89-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6c0-1.11-.89-2-2-2zm0 16H5V9h14v11zm0-13H5V6h14v1z"/></svg>
-                                    @elseif($alert['icon'] === 'trend')
-                                        <svg viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-5.88 5.88-4-4L2 16.59 3.41 18l5-5 4 4 7.3-7.29L22 12V6z"/></svg>
-                                    @elseif($alert['icon'] === 'course')
-                                        <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm0 14l-7-3.82V17l7 4 7-4v-3.82L12 17z"/></svg>
-                                    @else
-                                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                            <div class="notification-item type-{{ $alert['type'] }} {{ !empty($hasUnreadAlerts ?? false) ? 'is-unread' : 'is-read' }}">
+                                <a href="{{ $alert['url'] }}" class="notification-item-link">
+                                    <div class="notification-item-icon">
+                                        @if($alert['icon'] === 'account')
+                                            <svg viewBox="0 0 24 24"><path d="M12 12c2.76 0 5-2.24 5-5S14.76 2 12 2 7 4.24 7 7s2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z"/></svg>
+                                        @elseif($alert['icon'] === 'calendar')
+                                            <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-2 .89-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6c0-1.11-.89-2-2-2zm0 16H5V9h14v11zm0-13H5V6h14v1z"/></svg>
+                                        @elseif($alert['icon'] === 'trend')
+                                            <svg viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-5.88 5.88-4-4L2 16.59 3.41 18l5-5 4 4 7.3-7.29L22 12V6z"/></svg>
+                                        @elseif($alert['icon'] === 'course')
+                                            <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm0 14l-7-3.82V17l7 4 7-4v-3.82L12 17z"/></svg>
+                                        @else
+                                            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                                        @endif
+                                    </div>
+                                    <div class="notification-item-text">
+                                    {{ $alert['message'] }}
+                                    @if(!empty($alert['time']))
+                                        <span class="notification-item-meta">{{ $alert['time'] }}</span>
+                                    @endif
+                                    @if(!empty($alert['action_label']))
+                                        <span class="notification-item-action">{{ $alert['action_label'] }}</span>
                                     @endif
                                 </div>
-                                <div class="notification-item-text">{{ $alert['message'] }}</div>
-                            </a>
+                                </a>
+                                <form method="POST" action="{{ route('notifications.dismiss') }}" class="notification-dismiss-form">
+                                    @csrf
+                                    <input type="hidden" name="notification_id" value="{{ $alert['id'] }}">
+                                    <button type="submit" class="notification-dismiss-btn" aria-label="Dismiss notification">
+                                        <svg viewBox="0 0 24 24"><path d="M18.3 5.71L12 12l6.3 6.29-1.41 1.41L10.59 13.41 4.29 19.7 2.88 18.29 9.17 12 2.88 5.71 4.29 4.3l6.3 6.29 6.29-6.3z"/></svg>
+                                    </button>
+                                </form>
+                            </div>
                         @endforeach
                     </div>
                 @else
@@ -1134,16 +1717,70 @@
                 @endif
             </div>
         </div>
-        <div class="topbar-avatar" title="{{ auth()->user()->name ?? 'User' }}">{{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 1)) }}</div>
+        <div class="topbar-profile">
+            <button type="button" class="topbar-avatar" id="profileToggle" aria-label="Admin menu" aria-expanded="false" title="{{ auth()->user()->name ?? 'User' }}">
+                @if(!empty(auth()->user()?->profile_photo_path))
+                    <img src="{{ asset(auth()->user()->profile_photo_path) }}" alt="{{ auth()->user()->name ?? 'User' }}">
+                @else
+                    {{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 1)) }}
+                @endif
+            </button>
+            <div class="profile-panel" id="profilePanel" aria-hidden="true">
+                <div class="profile-panel-header">
+                    <div class="profile-panel-avatar">
+                        @if(!empty(auth()->user()?->profile_photo_path))
+                            <img src="{{ asset(auth()->user()->profile_photo_path) }}" alt="{{ auth()->user()->name ?? 'User' }}">
+                        @else
+                            {{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 1)) }}
+                        @endif
+                    </div>
+                    <div>
+                        <div class="profile-panel-title">{{ auth()->user()->name ?? 'Administrator' }}</div>
+                        <div class="profile-panel-subtitle">{{ auth()->user()->role ?? 'admin' }}</div>
+                        <div class="profile-panel-copy">Manage your workspace and account actions.</div>
+                    </div>
+                </div>
+                <div class="profile-panel-section">
+                    <div class="profile-panel-label">Quick Access</div>
+                    <div class="profile-panel-actions">
+                        <a href="/profile" class="profile-panel-link">
+                            <span>
+                                <svg viewBox="0 0 24 24"><path d="M12 12c2.76 0 5-2.24 5-5S14.76 2 12 2 7 4.24 7 7s2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z"/></svg>
+                                My Profile
+                            </span>
+                            <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5v10z"/></svg>
+                        </a>
+                        <a href="/dashboard" class="profile-panel-link">
+                            <span>
+                                <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+                                Dashboard
+                            </span>
+                            <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5v10z"/></svg>
+                        </a>
+                        <a href="/students" class="profile-panel-link">
+                            <span>
+                                <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                                Student Directory
+                            </span>
+                            <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5v10z"/></svg>
+                        </a>
+                        <form method="POST" action="/logout">
+                            @csrf
+                            <button type="submit" class="profile-panel-logout">
+                                <span>
+                                    <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+                                    Logout
+                                </span>
+                                <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5v10z"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="page">
-        @if(session('success'))
-            <div class="alert alert-success">
-                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
-                {{ session('success') }}
-            </div>
-        @endif
         @if(session('error'))
             <div class="alert alert-error">
                 <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
@@ -1273,15 +1910,49 @@
 (() => {
     const toggle = document.getElementById('notificationToggle');
     const panel = document.getElementById('notificationPanel');
+    const seenForm = document.getElementById('notificationSeenForm');
+    const profileToggle = document.getElementById('profileToggle');
+    const profilePanel = document.getElementById('profilePanel');
+    let seenMarked = false;
 
     if (!toggle || !panel) {
         return;
     }
 
+    const markSeen = () => {
+        if (!seenForm || seenMarked) {
+            return;
+        }
+
+        seenMarked = true;
+
+        fetch(seenForm.action, {
+            method: 'POST',
+            body: new FormData(seenForm),
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        }).then(() => {
+            document.querySelector('.topbar-notification-badge')?.remove();
+            document.querySelectorAll('.notification-item.is-unread').forEach((item) => {
+                item.classList.remove('is-unread');
+                item.classList.add('is-read');
+            });
+        }).catch(() => {
+            seenMarked = false;
+        });
+    };
+
     const openPanel = () => {
+        if (profilePanel && profileToggle) {
+            profilePanel.classList.remove('open');
+            profilePanel.setAttribute('aria-hidden', 'true');
+            profileToggle.setAttribute('aria-expanded', 'false');
+        }
         panel.classList.add('open');
         panel.setAttribute('aria-hidden', 'false');
         toggle.setAttribute('aria-expanded', 'true');
+        markSeen();
     };
 
     const closePanel = () => {
@@ -1299,6 +1970,43 @@
         event.stopPropagation();
     });
 
+    if (profileToggle && profilePanel) {
+        const openProfile = () => {
+            closePanel();
+            profilePanel.classList.add('open');
+            profilePanel.setAttribute('aria-hidden', 'false');
+            profileToggle.setAttribute('aria-expanded', 'true');
+        };
+
+        const closeProfile = () => {
+            profilePanel.classList.remove('open');
+            profilePanel.setAttribute('aria-hidden', 'true');
+            profileToggle.setAttribute('aria-expanded', 'false');
+        };
+
+        profileToggle.addEventListener('click', (event) => {
+            event.stopPropagation();
+            profilePanel.classList.contains('open') ? closeProfile() : openProfile();
+        });
+
+        profilePanel.addEventListener('click', (event) => {
+            event.stopPropagation();
+        });
+
+        document.addEventListener('click', () => {
+            closePanel();
+            closeProfile();
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                closePanel();
+                closeProfile();
+            }
+        });
+        return;
+    }
+
     document.addEventListener('click', closePanel);
 
     document.addEventListener('keydown', (event) => {
@@ -1308,5 +2016,6 @@
     });
 })();
 </script>
+@stack('page-scripts')
 </body>
 </html>

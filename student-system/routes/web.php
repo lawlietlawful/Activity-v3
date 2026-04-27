@@ -28,8 +28,12 @@ Route::middleware('auth')->group(function () {
 
     // ── Admin-only routes ───────────────────────────────────
     Route::middleware('role:admin')->group(function () {
+        Route::get('/profile', [AuthController::class, 'profile'])->name('profile');
+        Route::post('/profile', [AuthController::class, 'updateProfile'])->name('profile.update');
         Route::get('/dashboard', [StudentController::class, 'dashboard']);
         Route::post('/notifications/clear', [StudentController::class, 'clearNotifications'])->name('notifications.clear');
+        Route::post('/notifications/seen', [StudentController::class, 'markNotificationsSeen'])->name('notifications.seen');
+        Route::post('/notifications/dismiss', [StudentController::class, 'dismissNotification'])->name('notifications.dismiss');
 
         // Students CRUD
         Route::get('/students',             [StudentController::class, 'index']);

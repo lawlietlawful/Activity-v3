@@ -3,131 +3,242 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Signup — Student Information System</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+    <title>Create Account - Student Information System</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         :root {
+            --blue-950: #102c57;
             --blue-900: #0f2f5e;
-            --blue-700: #1a4a8f;
+            --blue-700: #1d4f96;
             --blue-500: #2563eb;
             --blue-400: #3b82f6;
             --blue-100: #dbeafe;
-            --blue-50:  #eff6ff;
-            --white:    #ffffff;
-            --gray-50:  #f8fafc;
-            --gray-100: #f1f5f9;
-            --gray-200: #e2e8f0;
-            --gray-400: #94a3b8;
-            --gray-600: #475569;
-            --gray-800: #1e293b;
-            --danger:   #ef4444;
-            --danger-light: #fee2e2;
-            --success:  #22c55e;
+            --slate-900: #172033;
+            --slate-700: #475569;
+            --slate-500: #7c8ba1;
+            --slate-300: #cdd7e5;
+            --slate-200: #dfe7f1;
+            --slate-100: #eef3f9;
+            --white: #ffffff;
+            --danger: #ef4444;
+            --danger-100: #fee2e2;
+            --warning-100: #fef3c7;
+            --warning-800: #92400e;
+            --emerald-100: #dcfce7;
+            --emerald-800: #166534;
         }
 
         body {
             font-family: 'DM Sans', sans-serif;
-            background: linear-gradient(160deg, #c7d8f0 0%, #d6e3f5 25%, #e4edf8 50%, #edf2f9 100%);
-            color: var(--gray-800);
             min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, rgba(37,99,235,.18), transparent 32%),
+                radial-gradient(circle at right, rgba(15,47,94,.10), transparent 28%),
+                linear-gradient(160deg, #c7d8f0 0%, #d6e3f5 24%, #e4edf8 52%, #edf2f9 100%);
+            color: var(--slate-900);
+            padding: 26px;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 24px;
         }
 
-        .auth-container {
-            width: 100%;
-            max-width: 460px;
-            animation: fadeSlideUp .5s ease;
+        .auth-shell {
+            width: min(1020px, 100%);
+            display: grid;
+            grid-template-columns: minmax(340px, 0.72fr) minmax(320px, 0.98fr);
+            background: rgba(255,255,255,.88);
+            border: 1px solid rgba(255,255,255,.78);
+            border-radius: 32px;
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            box-shadow: 0 24px 70px rgba(15,47,94,.12), 0 8px 20px rgba(15,47,94,.06);
+            overflow: hidden;
+            animation: authEnter .45s ease;
         }
 
-        @keyframes fadeSlideUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to   { opacity: 1; transform: translateY(0); }
+        .auth-shell.signup-shell .auth-panel {
+            order: 1;
         }
 
-        .auth-brand {
+        .auth-shell.signup-shell .auth-showcase {
+            order: 2;
+        }
+
+        @keyframes authEnter {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-showcase {
+            position: relative;
+            padding: 34px 30px;
+            background:
+                linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.02)),
+                linear-gradient(145deg, #0f2f5e 0%, #1d4f96 54%, #2563eb 100%);
+            color: white;
             display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 620px;
+        }
+
+        .auth-showcase::after {
+            content: '';
+            position: absolute;
+            inset: auto -90px -120px auto;
+            width: 240px;
+            height: 240px;
+            border-radius: 999px;
+            background: rgba(255,255,255,.08);
+        }
+
+        .brand {
+            display: inline-flex;
             align-items: center;
-            justify-content: center;
             gap: 12px;
-            margin-bottom: 32px;
             text-decoration: none;
+            color: inherit;
         }
 
-        .auth-brand-icon {
-            width: 48px;
-            height: 48px;
-            background: var(--blue-500);
-            border-radius: 14px;
-            display: flex;
+        .brand-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 16px;
+            background: rgba(255,255,255,.14);
+            border: 1px solid rgba(255,255,255,.14);
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 6px 20px rgba(37,99,235,.35);
+            box-shadow: 0 10px 24px rgba(9,25,56,.18);
         }
 
-        .auth-brand-icon svg {
+        .brand-icon svg {
             width: 26px;
             height: 26px;
             fill: white;
         }
 
-        .auth-brand-text {
+        .brand-text {
             font-family: 'Sora', sans-serif;
-            font-size: 24px;
+            font-size: 28px;
             font-weight: 700;
-            color: var(--blue-900);
-            letter-spacing: -.4px;
+            letter-spacing: -.04em;
         }
 
-        .auth-brand-text span {
-            color: var(--blue-500);
+        .brand-text span { color: #8bb8ff; }
+
+        .showcase-copy {
+            max-width: 470px;
+            position: relative;
+            z-index: 1;
         }
 
-        .auth-card {
-            background: rgba(255,255,255,.92);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border-radius: 24px;
-            border: 1px solid rgba(255,255,255,.85);
-            box-shadow:
-                0 20px 60px rgba(15,47,94,.12),
-                0 4px 12px rgba(15,47,94,.06);
-            padding: 40px 36px;
-        }
-
-        .auth-card h1 {
+        .showcase-title {
             font-family: 'Sora', sans-serif;
-            font-size: 22px;
-            font-weight: 700;
-            color: var(--blue-900);
-            letter-spacing: -.3px;
-            margin-bottom: 6px;
+            font-size: clamp(28px, 3.5vw, 40px);
+            line-height: 1.08;
+            letter-spacing: -.05em;
+            max-width: 420px;
         }
 
-        .auth-card .auth-subtitle {
+        .showcase-subtitle {
+            margin-top: 14px;
             font-size: 14px;
-            color: var(--gray-400);
-            margin-bottom: 28px;
+            line-height: 1.65;
+            color: rgba(255,255,255,.82);
+            max-width: 360px;
+        }
+
+        .showcase-steps {
+            display: grid;
+            gap: 12px;
+            margin-top: 30px;
+            max-width: 460px;
+        }
+
+        .showcase-cta {
+            margin-top: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 154px;
+            min-height: 46px;
+            padding: 10px 18px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #5ed7ff 0%, #2ea7df 100%);
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 14px 28px rgba(0,0,0,.18);
+            transition: transform .15s ease, box-shadow .18s ease, filter .18s ease;
+        }
+
+        .showcase-cta:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 18px 34px rgba(0,0,0,.22);
+            filter: brightness(1.02);
+        }
+
+        .showcase-note {
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.10);
+            font-size: 12px;
+            line-height: 1.55;
+            color: rgba(255,255,255,.84);
+            max-width: 460px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .showcase-note strong {
+            color: white;
+            font-weight: 700;
+        }
+
+        .auth-panel {
+            padding: 34px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.92));
+        }
+
+        .auth-panel-inner {
+            width: min(360px, 100%);
+        }
+
+        .panel-title {
+            font-family: 'Sora', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--blue-900);
+            line-height: 1.08;
+            letter-spacing: -.04em;
+        }
+
+        .panel-copy {
+            margin-top: 10px;
+            margin-bottom: 22px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--slate-500);
         }
 
         .alert {
-            padding: 13px 18px;
-            border-radius: 12px;
-            font-size: 14px;
-            font-weight: 500;
-            margin-bottom: 20px;
+            padding: 14px 16px;
+            border-radius: 16px;
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             gap: 10px;
-            animation: slideIn .3s ease;
-        }
-
-        .alert-error {
-            background: #fee2e2;
+            font-size: 13px;
+            line-height: 1.55;
+            margin-bottom: 18px;
+            background: var(--danger-100);
             color: #991b1b;
             border: 1px solid #fecaca;
         }
@@ -137,101 +248,98 @@
             height: 18px;
             fill: currentColor;
             flex-shrink: 0;
+            margin-top: 1px;
         }
 
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(-8px); }
-            to   { opacity: 1; transform: translateY(0); }
+        .auth-form {
+            display: grid;
+            gap: 14px;
         }
 
         .form-group {
-            margin-bottom: 20px;
+            display: grid;
+            gap: 8px;
         }
 
-        .form-group label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--gray-600);
-            margin-bottom: 7px;
+        .form-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--slate-500);
         }
 
-        .form-group input {
+        .form-input {
             width: 100%;
-            padding: 12px 16px;
-            border: 1.5px solid var(--gray-200);
-            border-radius: 12px;
+            min-height: 50px;
+            padding: 12px 14px;
+            border: 1.5px solid var(--slate-200);
+            border-radius: 14px;
             font-size: 14px;
             font-family: inherit;
-            color: var(--gray-800);
-            background: var(--white);
+            color: var(--slate-900);
+            background: rgba(255,255,255,.96);
             outline: none;
-            transition: border-color .2s, box-shadow .2s;
+            transition: border-color .18s, box-shadow .18s, background .18s;
         }
 
-        .form-group input:focus {
+        .form-input:focus {
             border-color: var(--blue-400);
-            box-shadow: 0 0 0 4px rgba(59,130,246,.12);
+            box-shadow: 0 0 0 4px rgba(59,130,246,.10);
+            background: var(--white);
         }
 
-        .form-group input.is-invalid {
+        .form-input.is-invalid {
             border-color: var(--danger);
         }
 
-        .form-group input::placeholder {
-            color: var(--gray-400);
+        .form-input::placeholder {
+            color: #9ba9bb;
+        }
+
+        .field-help {
+            font-size: 12px;
+            color: var(--slate-500);
+            line-height: 1.5;
         }
 
         .invalid-feedback {
             font-size: 12px;
             color: var(--danger);
-            font-weight: 500;
-            margin-top: 6px;
-            display: block;
-        }
-
-        .form-hint {
-            font-size: 12px;
-            color: var(--gray-400);
-            margin-top: 5px;
-        }
-
-        .btn-signup {
-            width: 100%;
-            padding: 14px 24px;
-            background: var(--blue-500);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 15px;
             font-weight: 600;
+        }
+
+        .btn-primary {
+            width: 100%;
+            min-height: 50px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
             font-family: inherit;
             cursor: pointer;
-            transition: background .2s, transform .15s, box-shadow .2s;
-            box-shadow: 0 4px 16px rgba(37,99,235,.30);
-            margin-top: 4px;
+            box-shadow: 0 16px 28px rgba(37,99,235,.24);
+            transition: transform .15s ease, box-shadow .18s ease, filter .18s ease;
         }
 
-        .btn-signup:hover {
-            background: var(--blue-700);
+        .btn-primary:hover {
             transform: translateY(-1px);
-            box-shadow: 0 6px 24px rgba(37,99,235,.35);
-        }
-
-        .btn-signup:active {
-            transform: translateY(0);
+            box-shadow: 0 20px 36px rgba(37,99,235,.28);
+            filter: brightness(1.02);
         }
 
         .auth-divider {
             display: flex;
             align-items: center;
             gap: 14px;
-            margin: 28px 0;
-            color: var(--gray-400);
-            font-size: 12px;
-            font-weight: 600;
+            margin: 24px 0 18px;
+            color: var(--slate-500);
+            font-size: 11px;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: .1em;
+            letter-spacing: .14em;
         }
 
         .auth-divider::before,
@@ -239,177 +347,143 @@
             content: '';
             flex: 1;
             height: 1px;
-            background: var(--gray-200);
+            background: var(--slate-200);
         }
 
         .auth-footer {
             text-align: center;
             font-size: 14px;
-            color: var(--gray-600);
+            color: var(--slate-700);
         }
 
         .auth-footer a {
             color: var(--blue-500);
             text-decoration: none;
-            font-weight: 600;
-            transition: color .15s;
+            font-weight: 700;
         }
 
         .auth-footer a:hover {
             color: var(--blue-700);
         }
 
-        .auth-info {
-            margin-top: 20px;
-            padding: 16px 18px;
-            background: #fefce8;
-            border: 1px solid #fef08a;
-            border-radius: 12px;
+        @media (max-width: 940px) {
+            body {
+                padding: 18px;
+            }
+
+            .auth-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .auth-shell.signup-shell .auth-panel,
+            .auth-shell.signup-shell .auth-showcase {
+                order: initial;
+            }
+
+            .auth-showcase {
+                min-height: auto;
+                gap: 28px;
+            }
         }
 
-        .auth-info p {
-            font-size: 12px;
-            color: #854d0e;
-            line-height: 1.6;
-        }
-
-        .steps {
-            display: flex;
-            align-items: center;
-            gap: 0;
-            margin-bottom: 28px;
-        }
-
-        .step {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--gray-400);
-        }
-
-        .step.active {
-            color: var(--blue-500);
-        }
-
-        .step-number {
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            border: 2px solid var(--gray-200);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .step.active .step-number {
-            background: var(--blue-500);
-            border-color: var(--blue-500);
-            color: white;
-        }
-
-        .step-line {
-            width: 40px;
-            height: 2px;
-            background: var(--gray-200);
-            margin: 0 8px;
-        }
-
-        @media (max-width: 480px) {
-            .auth-card {
+        @media (max-width: 560px) {
+            .auth-showcase,
+            .auth-panel {
                 padding: 28px 22px;
-                border-radius: 20px;
+            }
+
+            .panel-title {
+                font-size: 28px;
             }
         }
     </style>
 </head>
 <body>
+    <div class="auth-shell signup-shell">
+        <section class="auth-panel">
+            <div class="auth-panel-inner">
+                <h2 class="panel-title">Student signup</h2>
+                <p class="panel-copy">Create your account to continue.</p>
 
-<div class="auth-container">
-    <div class="auth-brand">
-        <div class="auth-brand-icon">
-            <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>
-        </div>
-        <span class="auth-brand-text">Student<span>IS</span></span>
+                @if($errors->any())
+                    <div class="alert">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                        <div>{{ $errors->first() }}</div>
+                    </div>
+                @endif
+
+                <form method="POST" action="/signup" class="auth-form">
+                    @csrf
+
+                    <div class="form-group">
+                        <label for="student_id" class="form-label">Student ID</label>
+                        <input
+                            type="text"
+                            id="student_id"
+                            name="student_id"
+                            class="form-input {{ $errors->has('student_id') ? 'is-invalid' : '' }}"
+                            placeholder="Enter your 8-digit Student ID"
+                            value="{{ old('student_id') }}"
+                            maxlength="8"
+                            required
+                            autofocus>
+                        <div class="field-help">Example: <code>20260001</code></div>
+                        @error('student_id') <span class="invalid-feedback">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="form-input {{ $errors->has('password') ? 'is-invalid' : '' }}"
+                            placeholder="Create a password with at least 6 characters"
+                            required>
+                        @error('password') <span class="invalid-feedback">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password_confirmation" class="form-label">Confirm Password</label>
+                        <input
+                            type="password"
+                            id="password_confirmation"
+                            name="password_confirmation"
+                            class="form-input"
+                            placeholder="Re-enter your password"
+                            required>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Create Account</button>
+                </form>
+
+                <div class="auth-divider">or</div>
+
+                <div class="auth-footer">
+                    Already registered? <a href="/login">Sign in</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="auth-showcase">
+            <a href="/login" class="brand">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>
+                </div>
+                <span class="brand-text">Student<span>IS</span></span>
+            </a>
+
+            <div class="showcase-copy">
+                <h1 class="showcase-title">Create your account after the admin has added your record.</h1>
+                <p class="showcase-subtitle">Use your Student ID to complete registration.</p>
+
+                <a href="/login" class="showcase-cta">Sign In</a>
+            </div>
+
+            <div class="showcase-note">
+                <strong>Important:</strong> Your Student ID must already exist in the system.
+            </div>
+        </section>
     </div>
-
-    <div class="auth-card">
-        <h1>Student Signup</h1>
-        <p class="auth-subtitle">Create your account using your Student ID</p>
-
-        <!-- Progress steps -->
-        <div class="steps">
-            <div class="step active">
-                <div class="step-number">1</div>
-                Admin adds you
-            </div>
-            <div class="step-line"></div>
-            <div class="step active">
-                <div class="step-number">2</div>
-                You sign up here
-            </div>
-            <div class="step-line"></div>
-            <div class="step">
-                <div class="step-number">3</div>
-                Login
-            </div>
-        </div>
-
-        @if($errors->any())
-            <div class="alert alert-error">
-                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
-                {{ $errors->first() }}
-            </div>
-        @endif
-
-        <form method="POST" action="/signup">
-            @csrf
-
-            <div class="form-group">
-                <label for="student_id">Student ID</label>
-                <input type="text" id="student_id" name="student_id"
-                    placeholder="e.g. 20260001"
-                    value="{{ old('student_id') }}"
-                    maxlength="8"
-                    class="{{ $errors->has('student_id') ? 'is-invalid' : '' }}"
-                    required autofocus>
-                @error('student_id') <span class="invalid-feedback">{{ $message }}</span> @enderror
-                <p class="form-hint">Your 8-digit Student ID assigned by the admin</p>
-            </div>
-
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password"
-                    placeholder="Create a password (min. 6 characters)"
-                    class="{{ $errors->has('password') ? 'is-invalid' : '' }}"
-                    required>
-                @error('password') <span class="invalid-feedback">{{ $message }}</span> @enderror
-            </div>
-
-            <div class="form-group">
-                <label for="password_confirmation">Confirm Password</label>
-                <input type="password" id="password_confirmation" name="password_confirmation"
-                    placeholder="Re-enter your password"
-                    required>
-            </div>
-
-            <button type="submit" class="btn-signup">Create Account</button>
-        </form>
-
-        <div class="auth-divider">or</div>
-
-        <div class="auth-footer">
-            Already have an account? <a href="/login">Sign in</a>
-        </div>
-
-        <div class="auth-info">
-            <p><strong>Important:</strong> You can only sign up if your admin has already added you as a student. If you don't have a Student ID yet, please contact your admin first.</p>
-        </div>
-    </div>
-</div>
-
 </body>
 </html>
