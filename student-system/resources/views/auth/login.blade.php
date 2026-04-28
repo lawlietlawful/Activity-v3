@@ -64,7 +64,7 @@
 
         .auth-showcase {
             position: relative;
-            padding: 40px 36px;
+            padding: 40px 36px 40px 80px;
             background:
                 linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.02)),
                 linear-gradient(145deg, #0f2f5e 0%, #1d4f96 54%, #2563eb 100%);
@@ -72,8 +72,8 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            align-items: center;
-            text-align: center;
+            align-items: flex-start;
+            text-align: left;
             min-height: 620px;
             animation: showcaseSlide .65s cubic-bezier(.25, .46, .45, .94) .08s backwards;
         }
@@ -102,6 +102,7 @@
             color: inherit;
             animation: fadeInDown .55s cubic-bezier(.25, .46, .45, .94);
             margin-bottom: 32px;
+            align-self: flex-start;
         }
 
         @keyframes fadeInDown {
@@ -137,7 +138,7 @@
         .brand-text span { color: #8bb8ff; }
 
         .showcase-copy {
-            max-width: 480px;
+            max-width: 420px;
             position: relative;
             z-index: 1;
             animation: fadeInUp .55s cubic-bezier(.25, .46, .45, .94) .16s backwards;
@@ -155,10 +156,10 @@
             font-size: clamp(32px, 4vw, 44px);
             line-height: 1.15;
             letter-spacing: -.03em;
-            max-width: 480px;
-            margin: 0 auto;
+            max-width: 420px;
+            margin: 0;
             font-weight: 800;
-            text-align: center;
+            text-align: left;
         }
 
         .showcase-subtitle {
@@ -169,9 +170,7 @@
             max-width: 420px;
             letter-spacing: .2px;
             font-weight: 500;
-            text-align: center;
-            margin-left: auto;
-            margin-right: auto;
+            text-align: left;
         }
 
         .showcase-cta {
@@ -203,7 +202,7 @@
         .showcase-notes {
             display: grid;
             gap: 11px;
-            max-width: 420px;
+            max-width: 380px;
             position: relative;
             z-index: 1;
             animation: fadeInUp .55s cubic-bezier(.25, .46, .45, .94) .24s backwards;
@@ -485,14 +484,14 @@
             .auth-showcase {
                 min-height: auto;
                 gap: 28px;
+                padding: 40px 36px 40px 60px;
             }
-
         }
 
         @media (max-width: 560px) {
             .auth-showcase,
             .auth-panel {
-                padding: 28px 22px;
+                padding: 28px 22px 28px 40px;
             }
 
             .panel-title {
