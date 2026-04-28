@@ -13,8 +13,15 @@ class RoleMiddleware
      */
     public function handle(Request $request, Closure $next, string $role): Response
     {
-        if (!$request->user() || $request->user()->role !== $role) {
-            abort(403, 'Unauthorized. You do not have permission to access this page.');
+        $user = $request->user();
+
+        if (! $user || strcasecmp(trim((string) $user->role), trim($role)) !== 0) {
+            // Instead of 403, redirect to the correct dashboard
+            if ($user) {
+                $correctRoute = $user->isAdmin() ? '/dashboard' : '/student/dashboard';
+                return redirect($correctRoute);
+            }
+            return redirect('/login');
         }
 
         return $next($request);

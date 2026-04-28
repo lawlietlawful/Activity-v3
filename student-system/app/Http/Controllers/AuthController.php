@@ -6,8 +6,8 @@ use App\Models\Student;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\File;
 use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
@@ -90,7 +90,7 @@ class AuthController extends Controller
         User::create([
             'name'       => $student->first_name . ' ' . $student->last_name,
             'username'   => $request->student_id,
-            'password'   => Hash::make($request->password),
+            'password'   => $request->password,
             'role'       => 'student',
             'student_id' => $student->id,
         ]);
@@ -103,10 +103,77 @@ class AuthController extends Controller
      */
     public function studentDashboard()
     {
-        $user = Auth::user();
-        $student = $user->student;
+        return view('students.student-overview', $this->studentViewData());
+    }
 
-        return view('students.student-dashboard', compact('user', 'student'));
+    /**
+     * Show the student profile page.
+     */
+    public function studentProfile()
+    {
+        return view('students.student-profile', $this->studentViewData());
+    }
+
+    /**
+     * Show the student account status page.
+     */
+    public function studentAccountStatus()
+    {
+        return view('students.student-account-status', $this->studentViewData());
+    }
+
+    /**
+     * Handle student password change (limited self-service).
+     */
+    public function studentChangePassword(Request $request)
+    {
+        $request->validate([
+            'current_password'      => 'required|string',
+            'new_password'          => 'required|min:6|confirmed',
+        ]);
+
+        $user = Auth::user();
+
+        if (!Hash::check($request->current_password, $user->password)) {
+            return back()->withErrors(['current_password' => 'Current password is incorrect.']);
+        }
+
+        $user->password = $request->new_password;
+        $user->save();
+
+        return back()->with('password_changed', true);
+    }
+
+    /**
+     * Handle student profile photo upload (limited self-service).
+     */
+    public function studentUploadPhoto(Request $request)
+    {
+        $request->validate([
+            'photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ]);
+
+        $user = Auth::user();
+        $directory = public_path('profile-photos');
+
+        if (!File::exists($directory)) {
+            File::makeDirectory($directory, 0755, true);
+        }
+
+        if (!empty($user->profile_photo_path)) {
+            $oldPath = public_path($user->profile_photo_path);
+            if (File::exists($oldPath)) {
+                File::delete($oldPath);
+            }
+        }
+
+        $extension = $request->file('photo')->getClientOriginalExtension();
+        $filename = 'student-' . $user->id . '-' . time() . '.' . $extension;
+        $request->file('photo')->move($directory, $filename);
+        $user->profile_photo_path = 'profile-photos/' . $filename;
+        $user->save();
+
+        return back()->with('photo_updated', true);
     }
 
     /**
@@ -169,7 +236,7 @@ class AuthController extends Controller
                     ->withInput($request->except(['current_password', 'new_password', 'new_password_confirmation']));
             }
 
-            $user->password = Hash::make($validated['new_password']);
+            $user->password = $validated['new_password'];
         }
 
         $user->save();
@@ -187,5 +254,16 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/login');
+    }
+
+    /**
+     * Build shared view data for student-facing pages.
+     */
+    protected function studentViewData(): array
+    {
+        $user = Auth::user();
+        $student = $user->student;
+
+        return compact('user', 'student');
     }
 }

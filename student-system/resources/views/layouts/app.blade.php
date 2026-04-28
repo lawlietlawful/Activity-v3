@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Student Information System</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -948,6 +949,28 @@
         .td-id { font-size: 13px; color: var(--gray-400); font-weight: 600; }
         .badge { display: inline-block; padding: 5px 11px; background: var(--blue-100); color: var(--blue-700); border-radius: 20px; font-size: 12.5px; font-weight: 700; }
         .badge-year { background: #fef3c7; color: #92400e; }
+
+        /* Student avatar in tables */
+        .student-avatar-sm {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #5c7cff, #7d4eff);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            font-family: 'Outfit', 'Sora', sans-serif;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        .student-avatar-sm img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
 
         /* ═══════════════════════════════════════════════════
            ACTIONS
@@ -2016,6 +2039,360 @@
     });
 })();
 </script>
+
+{{-- ═══════════════════════════════════════════════════════════
+     FLOATING MESSAGING WIDGET
+     ═══════════════════════════════════════════════════════════ --}}
+<style>
+    .msg-fab{position:fixed;bottom:24px;right:24px;z-index:9000;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#2f6df6,#5e3ff5);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(47,109,246,.35);transition:transform .2s,box-shadow .2s}
+    .msg-fab:hover{transform:scale(1.08);box-shadow:0 6px 28px rgba(47,109,246,.45)}
+    .msg-fab svg{width:24px;height:24px;fill:#fff}
+    .msg-fab-badge{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;border-radius:9px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px;font-family:'Outfit',sans-serif;border:2px solid #fff;display:none}
+    .msg-fab-badge.show{display:flex}
+
+    .msg-panel{position:fixed;bottom:86px;right:24px;z-index:9001;width:380px;height:500px;background:#fff;border-radius:18px;box-shadow:0 12px 48px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden;opacity:0;transform:translateY(16px) scale(.96);pointer-events:none;transition:opacity .25s,transform .25s}
+    .msg-panel.open{opacity:1;transform:translateY(0) scale(1);pointer-events:all}
+
+    .msg-header{background:linear-gradient(135deg,#0f172a,#1e293b);padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+    .msg-header-title{color:#fff;font-size:14px;font-weight:700;font-family:'Outfit',sans-serif}
+    .msg-header-close{background:none;border:none;cursor:pointer;color:rgba(255,255,255,.6);transition:color .15s}
+    .msg-header-close:hover{color:#fff}
+    .msg-header-close svg{width:18px;height:18px;fill:currentColor}
+
+    .msg-tabs{display:flex;border-bottom:1px solid #e5e7eb;background:#f8fafc}
+    .msg-tab{flex:1;padding:10px;text-align:center;font-size:12px;font-weight:700;font-family:'Outfit',sans-serif;color:#64748b;cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all .15s;text-transform:uppercase;letter-spacing:.5px}
+    .msg-tab.active{color:#2f6df6;border-bottom-color:#2f6df6;background:#fff}
+    .msg-tab .tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;border-radius:8px;background:#ef4444;color:#fff;font-size:9px;font-weight:800;margin-left:5px;padding:0 4px}
+
+    .msg-body{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+    .msg-body::-webkit-scrollbar{width:4px}
+    .msg-body::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
+
+    /* Announcements */
+    .ann-form{padding:12px;border-bottom:1px solid #e5e7eb;background:#f8fafc}
+    .ann-form input,.ann-form textarea{width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;font-family:inherit;resize:none;outline:none;transition:border-color .15s;box-sizing:border-box}
+    .ann-form input:focus,.ann-form textarea:focus{border-color:#2f6df6}
+    .ann-form textarea{margin-top:6px;height:50px}
+    .ann-form-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+    .ann-form select{padding:6px 8px;border:1px solid #e2e8f0;border-radius:8px;font-size:11px;font-family:inherit;outline:none;background:#fff}
+    .ann-form button{margin-left:auto;padding:6px 14px;border:none;border-radius:8px;background:linear-gradient(135deg,#2f6df6,#5e3ff5);color:#fff;font-size:11px;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer;transition:transform .15s}
+    .ann-form button:hover{transform:scale(1.03)}
+
+    .ann-list{padding:8px}
+    .ann-item{padding:10px 12px;border-radius:12px;border:1px solid #e5e7eb;margin-bottom:6px;position:relative;transition:background .15s}
+    .ann-item:hover{background:#f8fafc}
+    .ann-item-title{font-size:12px;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:6px}
+    .ann-item-title .ann-priority{display:inline-block;padding:2px 6px;border-radius:4px;font-size:9px;font-weight:800;text-transform:uppercase}
+    .ann-priority.important{background:#fef2f2;color:#dc2626}
+    .ann-priority.normal{background:#f0f9ff;color:#0284c7}
+    .ann-item-msg{font-size:11.5px;color:#475569;margin-top:4px;line-height:1.4}
+    .ann-item-meta{font-size:10px;color:#94a3b8;margin-top:4px}
+    .ann-item-del{position:absolute;top:8px;right:8px;background:none;border:none;cursor:pointer;color:#94a3b8;transition:color .15s;padding:2px}
+    .ann-item-del:hover{color:#ef4444}
+    .ann-item-del svg{width:14px;height:14px;fill:currentColor}
+
+    /* Conversations list */
+    .conv-list{padding:6px}
+    .conv-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;cursor:pointer;transition:background .15s;border:1px solid transparent}
+    .conv-item:hover{background:#f1f5f9;border-color:#e2e8f0}
+    .conv-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#5c7cff,#7d4eff);color:#fff;font-size:11px;font-weight:800;font-family:'Outfit',sans-serif;flex-shrink:0;overflow:hidden}
+    .conv-avatar img{width:100%;height:100%;object-fit:cover}
+    .conv-info{flex:1;min-width:0}
+    .conv-name{font-size:12.5px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .conv-last{font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+    .conv-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+    .conv-time{font-size:10px;color:#94a3b8}
+    .conv-unread{min-width:18px;height:18px;border-radius:9px;background:#2f6df6;color:#fff;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px}
+
+    /* Chat thread */
+    .chat-header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #e5e7eb;background:#f8fafc}
+    .chat-back{background:none;border:none;cursor:pointer;color:#64748b;transition:color .15s;padding:2px}
+    .chat-back:hover{color:#0f172a}
+    .chat-back svg{width:18px;height:18px;fill:currentColor}
+    .chat-user-name{font-size:13px;font-weight:700;color:#0f172a;font-family:'Outfit',sans-serif}
+    .chat-user-role{font-size:10px;color:#94a3b8}
+
+    .chat-messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+    .chat-messages::-webkit-scrollbar{width:4px}
+    .chat-messages::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
+    .chat-bubble{max-width:80%;padding:8px 12px;border-radius:14px;font-size:12px;line-height:1.45;word-wrap:break-word}
+    .chat-bubble.mine{align-self:flex-end;background:linear-gradient(135deg,#2f6df6,#5e3ff5);color:#fff;border-bottom-right-radius:4px}
+    .chat-bubble.theirs{align-self:flex-start;background:#f1f5f9;color:#0f172a;border-bottom-left-radius:4px}
+    .chat-bubble-time{font-size:9px;opacity:.6;margin-top:2px}
+
+    .chat-input-area{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid #e5e7eb;background:#f8fafc}
+    .chat-input{flex:1;padding:8px 12px;border:1px solid #e2e8f0;border-radius:20px;font-size:12px;font-family:inherit;outline:none;transition:border-color .15s}
+    .chat-input:focus{border-color:#2f6df6}
+    .chat-send{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#2f6df6,#5e3ff5);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s;flex-shrink:0}
+    .chat-send:hover{transform:scale(1.08)}
+    .chat-send svg{width:16px;height:16px;fill:#fff}
+
+    .msg-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:12px;gap:8px;padding:24px}
+    .msg-empty svg{width:36px;height:36px;fill:#cbd5e1}
+</style>
+
+{{-- FAB Button --}}
+<button class="msg-fab" id="msgFab" aria-label="Messages">
+    <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/><path d="M7 9h10v2H7zm0-3h10v2H7zm0 6h7v2H7z"/></svg>
+    <span class="msg-fab-badge" id="msgFabBadge">0</span>
+</button>
+
+{{-- Panel --}}
+<div class="msg-panel" id="msgPanel">
+    <div class="msg-header">
+        <span class="msg-header-title">💬 Messages & Announcements</span>
+        <button class="msg-header-close" id="msgPanelClose"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    </div>
+    <div class="msg-tabs">
+        <button class="msg-tab active" data-tab="announcements">📢 Announcements <span class="tab-badge" id="annBadge" style="display:none">0</span></button>
+        <button class="msg-tab" data-tab="messages">💬 Messages <span class="tab-badge" id="dmBadge" style="display:none">0</span></button>
+    </div>
+    <div class="msg-body" id="msgBody">
+        {{-- Dynamic content loaded via JS --}}
+    </div>
+</div>
+
+<script>
+(function(){
+    const fab = document.getElementById('msgFab');
+    const panel = document.getElementById('msgPanel');
+    const closeBtn = document.getElementById('msgPanelClose');
+    const body = document.getElementById('msgBody');
+    const fabBadge = document.getElementById('msgFabBadge');
+    const annBadge = document.getElementById('annBadge');
+    const dmBadge = document.getElementById('dmBadge');
+    const tabs = document.querySelectorAll('.msg-tab');
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+
+    let currentTab = 'announcements';
+    let currentChatUserId = null;
+    let pollInterval = null;
+
+    // Toggle panel
+    fab.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = panel.classList.toggle('open');
+        if (isOpen) {
+            loadTab(currentTab);
+            startPolling();
+        } else {
+            stopPolling();
+        }
+    });
+
+    closeBtn.addEventListener('click', () => { panel.classList.remove('open'); stopPolling(); });
+
+    // Tabs
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            currentTab = tab.dataset.tab;
+            currentChatUserId = null;
+            loadTab(currentTab);
+        });
+    });
+
+    // ── Load Tab Content ──
+    function loadTab(tab) {
+        if (tab === 'announcements') loadAnnouncements();
+        else loadConversations();
+    }
+
+    // ── ANNOUNCEMENTS ──
+    async function loadAnnouncements() {
+        body.innerHTML = '<div class="msg-empty"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>Loading...</div>';
+        try {
+            const res = await fetch('/api/announcements');
+            const data = await res.json();
+            let html = `<div class="ann-form">
+                <input type="text" id="annTitle" placeholder="Announcement title..." maxlength="255">
+                <textarea id="annMsg" placeholder="Write your announcement..." maxlength="1000"></textarea>
+                <div class="ann-form-row">
+                    <select id="annPriority"><option value="normal">Normal</option><option value="important">Important</option></select>
+                    <button onclick="window._postAnnouncement()">Post</button>
+                </div>
+            </div><div class="ann-list">`;
+            if (data.length === 0) {
+                html += '<div class="msg-empty" style="padding:28px"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>No announcements yet</div>';
+            } else {
+                data.forEach(a => {
+                    html += `<div class="ann-item">
+                        <div class="ann-item-title">${esc(a.title)} <span class="ann-priority ${a.priority}">${a.priority}</span></div>
+                        <div class="ann-item-msg">${esc(a.message)}</div>
+                        <div class="ann-item-meta">${a.creator} · ${a.created_at}</div>
+                        <button class="ann-item-del" onclick="window._deleteAnn(${a.id})"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button>
+                    </div>`;
+                });
+            }
+            html += '</div>';
+            body.innerHTML = html;
+        } catch(e) { body.innerHTML = '<div class="msg-empty">Failed to load</div>'; }
+    }
+
+    window._postAnnouncement = async function() {
+        const title = document.getElementById('annTitle')?.value?.trim();
+        const message = document.getElementById('annMsg')?.value?.trim();
+        const priority = document.getElementById('annPriority')?.value;
+        if (!title || !message) return;
+        await fetch('/api/announcements', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':csrfToken},
+            body: JSON.stringify({title, message, priority})
+        });
+        loadAnnouncements();
+    };
+
+    window._deleteAnn = async function(id) {
+        if (!confirm('Delete this announcement?')) return;
+        await fetch(`/api/announcements/${id}`, { method:'DELETE', headers:{'Accept':'application/json','X-CSRF-TOKEN':csrfToken} });
+        loadAnnouncements();
+    };
+
+    // ── CONVERSATIONS ──
+    async function loadConversations() {
+        body.innerHTML = '<div class="msg-empty"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg>Loading...</div>';
+        try {
+            const res = await fetch('/api/messages/conversations');
+            const data = await res.json();
+            if (data.length === 0) {
+                body.innerHTML = '<div class="msg-empty"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>No conversations yet</div>';
+                return;
+            }
+            let html = '<div class="conv-list">';
+            data.forEach(c => {
+                const avatar = c.photo
+                    ? `<img src="${c.photo}" alt="${esc(c.name)}">`
+                    : esc(c.initials);
+                const unread = c.unread > 0 ? `<span class="conv-unread">${c.unread}</span>` : '';
+                html += `<div class="conv-item" onclick="window._openChat(${c.user_id}, '${esc(c.name)}', '${c.role}', '${c.photo||''}', '${esc(c.initials)}')">
+                    <div class="conv-avatar">${avatar}</div>
+                    <div class="conv-info">
+                        <div class="conv-name">${esc(c.name)}</div>
+                        <div class="conv-last">${c.last_msg ? esc(c.last_msg) : 'Start a conversation...'}</div>
+                    </div>
+                    <div class="conv-meta">
+                        ${c.last_time ? `<span class="conv-time">${c.last_time}</span>` : ''}
+                        ${unread}
+                    </div>
+                </div>`;
+            });
+            html += '</div>';
+            body.innerHTML = html;
+        } catch(e) { body.innerHTML = '<div class="msg-empty">Failed to load</div>'; }
+    }
+
+    // ── CHAT THREAD ──
+    window._openChat = async function(userId, name, role, photo, initials) {
+        currentChatUserId = userId;
+        const avatarHtml = photo
+            ? `<div class="conv-avatar"><img src="${photo}" alt="${esc(name)}"></div>`
+            : `<div class="conv-avatar">${esc(initials)}</div>`;
+
+        body.innerHTML = `
+            <div class="chat-header">
+                <button class="chat-back" onclick="window._backToConvos()"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+                ${avatarHtml}
+                <div><div class="chat-user-name">${esc(name)}</div><div class="chat-user-role">${role}</div></div>
+            </div>
+            <div class="chat-messages" id="chatMessages"><div class="msg-empty">Loading...</div></div>
+            <div class="chat-input-area">
+                <input class="chat-input" id="chatInput" placeholder="Type a message..." maxlength="1000">
+                <button class="chat-send" onclick="window._sendMsg(${userId})"><svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+            </div>`;
+
+        // Load messages
+        try {
+            const res = await fetch(`/api/messages/${userId}`);
+            const msgs = await res.json();
+            const container = document.getElementById('chatMessages');
+            if (msgs.length === 0) {
+                container.innerHTML = '<div class="msg-empty" style="height:100%"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>No messages yet.<br>Say hello!</div>';
+            } else {
+                container.innerHTML = msgs.map(m =>
+                    `<div class="chat-bubble ${m.is_mine ? 'mine' : 'theirs'}">${esc(m.message)}<div class="chat-bubble-time">${m.time}</div></div>`
+                ).join('');
+                container.scrollTop = container.scrollHeight;
+            }
+        } catch(e) {}
+
+        // Enter key
+        document.getElementById('chatInput')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); window._sendMsg(userId); }
+        });
+        document.getElementById('chatInput')?.focus();
+        fetchUnread();
+    };
+
+    window._backToConvos = function() {
+        currentChatUserId = null;
+        loadConversations();
+    };
+
+    window._sendMsg = async function(userId) {
+        const input = document.getElementById('chatInput');
+        const text = input?.value?.trim();
+        if (!text) return;
+        input.value = '';
+
+        // Optimistic add
+        const container = document.getElementById('chatMessages');
+        const emptyMsg = container.querySelector('.msg-empty');
+        if (emptyMsg) emptyMsg.remove();
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+        container.insertAdjacentHTML('beforeend',
+            `<div class="chat-bubble mine">${esc(text)}<div class="chat-bubble-time">${timeStr}</div></div>`
+        );
+        container.scrollTop = container.scrollHeight;
+
+        await fetch('/api/messages', {
+            method:'POST',
+            headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':csrfToken},
+            body: JSON.stringify({receiver_id: userId, message: text})
+        });
+    };
+
+    // ── Unread badge polling ──
+    async function fetchUnread() {
+        try {
+            const res = await fetch('/api/messages/unread-count');
+            const d = await res.json();
+            const total = d.messages;
+            fabBadge.textContent = total;
+            fabBadge.classList.toggle('show', total > 0);
+            dmBadge.textContent = d.messages;
+            dmBadge.style.display = d.messages > 0 ? 'inline-flex' : 'none';
+        } catch(e) {}
+    }
+
+    function startPolling() { fetchUnread(); pollInterval = setInterval(() => {
+        fetchUnread();
+        if (currentChatUserId && currentTab === 'messages') { window._openChat(currentChatUserId, '', '', '', ''); }
+    }, 15000); }
+    function stopPolling() { clearInterval(pollInterval); }
+
+    // Escape to close
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel.classList.contains('open')) { panel.classList.remove('open'); stopPolling(); } });
+
+    // Click outside to close
+    document.addEventListener('click', (e) => {
+        const path = e.composedPath();
+        if (panel.classList.contains('open') && !path.includes(panel) && !path.includes(fab)) {
+            panel.classList.remove('open');
+            stopPolling();
+        }
+    });
+
+    // HTML escape
+    function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+    // Initial unread check
+    fetchUnread();
+    setInterval(fetchUnread, 30000);
+})();
+</script>
+
 @stack('page-scripts')
 </body>
 </html>

@@ -19,6 +19,7 @@ class StudentController extends Controller
         $query = $this->applyStudentFilters(
             Student::query()
                 ->select(['id', 'student_id', 'first_name', 'last_name', 'age', 'course', 'created_at'])
+                ->with('user:id,student_id,profile_photo_path')
                 ->withExists('user')
                 ->latest(),
             $request
@@ -58,6 +59,7 @@ class StudentController extends Controller
         $recentStudents = Student::query()
             ->take(5)
             ->latest()
+            ->with('user:id,student_id,profile_photo_path')
             ->withExists('user')
             ->get(['id', 'student_id', 'first_name', 'last_name', 'course']);
         $pendingSignupStudents = Student::query()

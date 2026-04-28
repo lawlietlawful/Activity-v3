@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MessageController;
 
 // ── Root redirect ───────────────────────────────────────────
 Route::get('/', function () {
@@ -25,6 +26,19 @@ Route::middleware('guest')->group(function () {
 // ── Authenticated routes ────────────────────────────────────
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // ── Messaging & Announcements (both roles) ─────────────
+    Route::get('/api/announcements',          [MessageController::class, 'announcements']);
+    Route::get('/api/messages/conversations', [MessageController::class, 'conversations']);
+    Route::get('/api/messages/unread-count',  [MessageController::class, 'unreadCount']);
+    Route::get('/api/messages/{userId}',      [MessageController::class, 'messages']);
+    Route::post('/api/messages',              [MessageController::class, 'sendMessage']);
+
+    // Admin-only announcement management
+    Route::middleware('role:admin')->group(function () {
+        Route::post('/api/announcements',       [MessageController::class, 'storeAnnouncement']);
+        Route::delete('/api/announcements/{id}', [MessageController::class, 'destroyAnnouncement']);
+    });
 
     // ── Admin-only routes ───────────────────────────────────
     Route::middleware('role:admin')->group(function () {
@@ -50,6 +64,10 @@ Route::middleware('auth')->group(function () {
 
     // ── Student-only routes ─────────────────────────────────
     Route::middleware('role:student')->group(function () {
-        Route::get('/student/dashboard', [AuthController::class, 'studentDashboard']);
+        Route::get('/student/dashboard', [AuthController::class, 'studentDashboard'])->name('student.dashboard');
+        Route::get('/student/profile', [AuthController::class, 'studentProfile'])->name('student.profile');
+        Route::post('/student/change-password', [AuthController::class, 'studentChangePassword'])->name('student.change-password');
+        Route::post('/student/upload-photo', [AuthController::class, 'studentUploadPhoto'])->name('student.upload-photo');
+        Route::get('/student/account-status', [AuthController::class, 'studentAccountStatus'])->name('student.account-status');
     });
 });

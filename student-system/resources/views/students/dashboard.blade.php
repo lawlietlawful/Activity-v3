@@ -71,7 +71,18 @@
                             @forelse(collect($recentStudents)->take(3) as $student)
                             <tr>
                                 <td><span class="td-id" style="font-family:'Sora',sans-serif;font-weight:700;color:var(--blue-500);font-size:13px;">{{ $student->student_id }}</span></td>
-                                <td><div class="td-name">{{ $student->first_name }} {{ $student->last_name }}</div></td>
+                                <td>
+                                    <div style="display:flex;align-items:center;gap:8px;">
+                                        <div class="student-avatar-sm">
+                                            @if($student->user && $student->user->profile_photo_path)
+                                                <img src="{{ asset($student->user->profile_photo_path) }}" alt="{{ $student->first_name }}">
+                                            @else
+                                                {{ strtoupper(substr($student->first_name, 0, 1) . substr($student->last_name, 0, 1)) }}
+                                            @endif
+                                        </div>
+                                        <div class="td-name">{{ $student->first_name }} {{ $student->last_name }}</div>
+                                    </div>
+                                </td>
                                 <td><span class="badge">{{ $student->course }}</span></td>
                                 <td>
                                     @if($student->user_exists)

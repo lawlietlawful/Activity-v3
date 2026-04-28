@@ -358,7 +358,7 @@
             top: 0;
             width: 50%;
             height: 100%;
-            padding: 34px 30px;
+            padding: 40px 50px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
